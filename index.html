@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ventas · Leads</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="data.js"></script>
+<style>
+:root {
+  --bg: #f4f6fa; --surface: #ffffff; --surface-2: #f8f9fc; --line: #e3e7ef;
+  --ink: #18202f; --ink-2: #566074; --ink-3: #8a93a6;
+  --brand: #2b2e4a; --accent: #4b5bd6; --accent-bg: #eceefe;
+  --hi: #1e7a4c; --hi-bg: #e2f4ea; --mid: #a26300; --mid-bg: #fdf1dc; --lo: #b3261e; --lo-bg: #fbe5e3;
+  --shadow: 0 1px 2px rgba(20, 30, 60, .06), 0 4px 14px rgba(20, 30, 60, .05);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11141c; --surface: #1a1f2b; --surface-2: #202634; --line: #2c3344;
+    --ink: #e9ecf3; --ink-2: #aab2c3; --ink-3: #7c859a;
+    --brand: #c9cdf7; --accent: #8f9bff; --accent-bg: #262c4a;
+    --hi: #5fd394; --hi-bg: #173526; --mid: #f1b55a; --mid-bg: #3a2b12; --lo: #ff8a80; --lo-bg: #3d1c1a;
+    --shadow: none;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 Inter, system-ui, sans-serif; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 24px 16px 48px; }
+header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+h1 { margin: 0; font-size: 22px; letter-spacing: -.01em; }
+.sub { color: var(--ink-2); font-size: 13px; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+button, .btn { font: inherit; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 8px 14px; border-radius: 10px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+button:hover, .btn:hover { border-color: var(--accent); }
+.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.primary:hover { filter: brightness(1.08); }
+input[type=file] { display: none; }
+.kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; box-shadow: var(--shadow); }
+.kpi .v { font-size: 28px; font-weight: 700; letter-spacing: -.02em; display: block; }
+.kpi .l { color: var(--ink-2); font-size: 12.5px; }
+.kpi.alert .v { color: var(--lo); }
+.grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; box-shadow: var(--shadow); min-width: 0; }
+.panel h2 { margin: 0 0 4px; font-size: 15px; }
+.panel .hint { color: var(--ink-3); font-size: 12.5px; margin: 0 0 12px; }
+.today { display: grid; gap: 10px; }
+.card { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); cursor: pointer; }
+.card:hover { border-color: var(--accent); }
+.card .who { font-weight: 600; }
+.card .co { color: var(--ink-2); font-size: 13px; }
+.card .why { font-size: 12.5px; color: var(--ink-2); margin-top: 4px; }
+.ring { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 15px; }
+.ring span { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--surface-2); }
+.funnel { display: grid; gap: 8px; }
+.frow { display: grid; grid-template-columns: 150px minmax(0, 1fr) 34px; gap: 10px; align-items: center; font-size: 13px; cursor: pointer; }
+.frow .track { height: 10px; background: var(--surface-2); border-radius: 6px; overflow: hidden; }
+.frow .fill { height: 100%; background: var(--accent); border-radius: 0 4px 4px 0; }
+.frow .n { text-align: right; font-weight: 600; }
+.frow[aria-pressed=true] .fill { background: var(--brand); }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.search { flex: 1 1 220px; font: inherit; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.chip { padding: 6px 12px; border-radius: 999px; font-size: 12.5px; }
+.chip[aria-pressed=true] { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+.tablewrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 820px; }
+th { text-align: left; font-size: 12px; color: var(--ink-3); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; cursor: pointer; }
+td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: var(--surface-2); }
+.pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-weight: 600; font-size: 12.5px; white-space: nowrap; }
+.hi { color: var(--hi); background: var(--hi-bg); } .mid { color: var(--mid); background: var(--mid-bg); } .lo { color: var(--lo); background: var(--lo-bg); }
+.muted { color: var(--ink-3); font-size: 12.5px; }
+.closed { color: var(--ink-3); background: var(--surface-2); border: 1px solid var(--line); }
+.metaline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+.track.big { height: 12px; background: var(--surface-2); border-radius: 6px; overflow: hidden; margin-bottom: 14px; }
+.track.big .fill { height: 100%; background: var(--accent); border-radius: 0 4px 4px 0; }
+table.mini { min-width: 560px; }
+table.mini td, table.mini th { padding: 7px 10px; cursor: default; }
+table.mini tbody tr { cursor: default; }
+table.mini tr.tot td { font-weight: 700; border-bottom: none; }
+.late { color: var(--lo); font-weight: 600; }
+.drawer { position: fixed; inset: 0 0 0 auto; width: min(460px, 100%); background: var(--surface); border-left: 1px solid var(--line); box-shadow: -10px 0 30px rgba(0,0,0,.12); transform: translateX(100%); transition: transform .2s; z-index: 10; overflow-y: auto; padding: 22px; }
+.drawer.open { transform: none; }
+.drawer h3 { margin: 0; font-size: 19px; }
+.drawer dl { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 8px 12px; margin: 16px 0; font-size: 13px; }
+.drawer dt { color: var(--ink-3); } .drawer dd { margin: 0; overflow-wrap: anywhere; }
+.reasons { display: grid; gap: 6px; margin: 12px 0; padding: 0; list-style: none; font-size: 13px; }
+.reasons li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 10px; background: var(--surface-2); border-radius: 8px; }
+.note { white-space: pre-wrap; background: var(--surface-2); padding: 12px; border-radius: 10px; font-size: 13px; }
+.close { float: right; }
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--brand); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; }
+.toast.show { opacity: 1; }
+@media (max-width: 980px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 520px) { .frow { grid-template-columns: 110px minmax(0, 1fr) 28px; } .drawer dl { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Ventas · Leads calificados</h1>
+      <div class="sub" id="sub"></div>
+    </div>
+    <div class="actions">
+      <button id="notifBtn">🔔 Activar notificaciones</button>
+      <label class="btn" for="file">⟳ Cargar Excel actualizado</label>
+      <input type="file" id="file" accept=".xlsx,.xls,.csv">
+    </div>
+  </header>
+
+  <div class="actions" id="encs" style="margin-bottom:12px"></div>
+  <section class="kpis" id="kpis" aria-label="Resumen"></section>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Hoy: a quién contactar primero</h2>
+      <p class="hint">Los 5 con más probabilidad que necesitan seguimiento.</p>
+      <div class="today" id="today"></div>
+    </section>
+    <section class="panel">
+      <h2>Embudo de ventas</h2>
+      <p class="hint">Clic en una etapa para filtrar la lista.</p>
+      <div class="funnel" id="funnel"></div>
+    </section>
+  </div>
+
+  <section class="panel" style="margin-bottom:16px">
+    <h2>Actividad comercial registrada</h2>
+    <p class="hint">Tomado de la hoja "Control comercial".</p>
+    <div id="meta"></div>
+    <div class="tablewrap" id="act"></div>
+  </section>
+
+  <section class="panel">
+    <div class="toolbar">
+      <input class="search" id="q" type="search" placeholder="Buscar nombre, empresa, nota…" aria-label="Buscar">
+      <div id="chips" class="actions"></div>
+    </div>
+    <div class="tablewrap"><table>
+      <thead><tr>
+        <th data-k="score">Probabilidad ▾</th><th data-k="nombre">Contacto</th><th data-k="empresa">Empresa</th><th data-k="estado">Estado</th>
+        <th data-k="dias">Último contacto</th><th data-k="vence">Próxima acción</th><th data-k="producto">Producto</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </section>
+</div>
+
+<aside class="drawer" id="drawer" aria-label="Detalle del contacto"></aside>
+<div class="toast" id="toast"></div>
+
+<script>
+// ---------- Utilidades ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const DAY = 864e5;
+const today = new Date(); today.setHours(0, 0, 0, 0);
+const MESES = { ene: 0, feb: 1, mar: 2, abr: 3, may: 4, jun: 5, jul: 6, ago: 7, sep: 8, oct: 9, nov: 10, dic: 11 };
+
+function parseDate(v) {
+  if (!v) return null;
+  if (v instanceof Date) return v;
+  const s = String(v).trim();
+  let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (m) return new Date(+m[3], +m[2] - 1, +m[1]);
+  m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+  m = s.match(/^(\d{1,2})\s*-\s*\d{1,2}\s*([a-záé]{3})/i); // "24 - 28 ago"
+  if (m && MESES[m[2].toLowerCase()] !== undefined) return new Date(today.getFullYear(), MESES[m[2].toLowerCase()], +m[1]);
+  m = s.match(/^(\d{1,2})\s*([a-z]{3})\s*-/i); // "31 ago - 4 sep"
+  if (m && MESES[m[2].toLowerCase()] !== undefined) return new Date(today.getFullYear(), MESES[m[2].toLowerCase()], +m[1]);
+  return null;
+}
+const fmt = d => d ? d.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }) : '—';
+const daysAgo = d => d ? Math.round((today - d) / DAY) : null;
+
+// ---------- Probabilidad: reglas simples y explicables ----------
+// Etapas activas en orden de avance, con su probabilidad base.
+const ETAPAS = [
+  ['Preparando propuesta', 70], ['Agendado', 55], ['Reunión Realizada', 50], ['Revisando info', 40],
+  ['En conversación', 35], ['Pend. Agendar', 30], ['Pendiente agendar', 30], ['Reagendar (pidió otra fecha)', 25],
+  ['Pend. Reagendar', 25], ['Pend. Llamar', 20], ['Contactar futuro', 20], ['Pend. Respuesta', 18],
+  ['Correo enviado', 15], ['Standby', 15], ['Sin respuesta', 10],
+];
+const BASE = Object.fromEntries(ETAPAS);
+// Estados que salen del embudo: no cuentan en probabilidad ni en alertas.
+const CERRADOS = /no interes|cerrado|perfil consultor|redirigido a otra/i;
+const isClosed = l => CERRADOS.test(l.estado);
+const SEÑALES = [
+  [/interesad|se intereso|se interesó/i, +10, 'Mostró interés'],
+  [/recibi[oó] el juego|agradeci[oó] por el regalo/i, +5, 'Recibió el juego'],
+  [/no responde|no ha respondido|sin respuesta|no hubo respuesta|no hay respuesta|buz[oó]n|no volvi[oó] a responder|no respondi[oó]/i, -10, 'No está respondiendo'],
+  [/nunca lleg[oó]|no lo recibi[oó]|no recibieron/i, -5, 'El juego no le llegó'],
+  [/otro año|no pueden ahora/i, -20, 'Pidió retomar el otro año'],
+  [/no lleg[oó] a la cita/i, -5, 'No llegó a la cita'],
+];
+
+function score(l) {
+  if (isClosed(l)) return { total: 0, parts: [[`Cerrado: ${l.estado}`, 0]] };
+  const parts = [];
+  const base = BASE[l.estado] ?? 20;
+  parts.push([`Etapa: ${l.estado || 'sin estado'}`, base]);
+  if (/revisando internamente/i.test(l.subestado)) parts.push(['Lo están revisando internamente', +10]);
+  if (/contactar futuro/i.test(l.subestado)) parts.push(['Pidió contactar más adelante', -5]);
+  const d = l.dias;
+  if (d === null) parts.push(['Sin fecha de último contacto', -10]);
+  else if (d <= 14) parts.push([`Contacto reciente (${d} días)`, +10]);
+  else if (d > 60) parts.push([`${d} días sin contacto`, -20]);
+  else if (d > 30) parts.push([`${d} días sin contacto`, -10]);
+  const txt = `${l.detalle} ${l.notas}`;
+  for (const [re, pts, label] of SEÑALES) if (re.test(txt)) parts.push([label, pts]);
+  const total = Math.max(5, Math.min(95, parts.reduce((s, p) => s + p[1], 0)));
+  return { total, parts };
+}
+const level = s => s >= 60 ? ['hi', 'Alta'] : s >= 35 ? ['mid', 'Media'] : ['lo', 'Baja'];
+
+// ---------- Normalización de filas del Excel ----------
+function pick(r, ...keys) {
+  for (const k of Object.keys(r)) for (const want of keys) if (k.trim().toLowerCase().startsWith(want)) return String(r[k] ?? '').trim();
+  return '';
+}
+function normalize(raw) {
+  return raw.filter(r => pick(r, 'nombre')).map((r, i) => {
+    const ultimo = parseDate(pick(r, 'fecha último', 'fecha ultimo'));
+    const prox = parseDate(pick(r, 'fecha próxima', 'fecha proxima'));
+    const l = {
+      id: i, ingreso: parseDate(pick(r, 'fecha de ingreso')), encargado: pick(r, 'encargado'),
+      nombre: pick(r, 'nombre'), cargo: pick(r, 'cargo'), empresa: pick(r, 'empresa'), telefono: pick(r, 'telefono', 'teléfono'),
+      correo: pick(r, 'correo'), origen: pick(r, 'base de origen'), sector: pick(r, 'sector'), producto: pick(r, 'producto'),
+      canal: pick(r, 'canal'), ultimo, estado: pick(r, 'estado'), subestado: pick(r, 'subestado'), prox,
+      detalle: pick(r, 'detalle'), redirigio: pick(r, 'persona que'), contactoRedirigio: pick(r, 'contacto de la'),
+      agendada: parseDate(pick(r, 'fecha de agendamiento')), notas: pick(r, 'notas'),
+    };
+    l.dias = daysAgo(ultimo);
+    l.vence = prox ? Math.round((prox - today) / DAY) : null;
+    const s = score(l); l.score = s.total; l.parts = s.parts;
+    return l;
+  });
+}
+
+// ---------- Estado de la vista ----------
+let ALL = [], LEADS = [], ACT = [], META = null, fEstado = 'Todos', fEnc = 'Todos', q = '', sortK = 'score', sortDir = -1, source = '';
+
+function load(data) {
+  ALL = normalize(data.leads || []); ACT = data.actividad || []; META = data.metaReuniones; source = data.source || '';
+  render(); checkAlerts(false);
+}
+const activos = () => LEADS.filter(l => !isClosed(l));
+
+function render() {
+  LEADS = ALL.filter(l => fEnc === 'Todos' || l.encargado === fEnc);
+  const act = activos();
+  const vencidos = act.filter(l => l.vence !== null && l.vence < 0);
+  const frios = act.filter(l => l.dias === null || l.dias > 30);
+  const avg = act.length ? Math.round(act.reduce((s, l) => s + l.score, 0) / act.length) : 0;
+  const encs = [...new Set(ALL.map(l => l.encargado).filter(Boolean))].sort();
+  $('sub').innerHTML = `${ALL.length} contactos · ${esc(source)} · hoy ${today.toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' })}`;
+  $('encs').innerHTML = ['Todos', ...encs].map(e => `<button class="chip" data-enc="${esc(e)}" aria-pressed="${fEnc === e}">${e === 'Todos' ? 'Todo el equipo' : 'Encargado ' + esc(e)}</button>`).join('');
+  $('kpis').innerHTML = [
+    [act.length, `contactos activos (${LEADS.length - act.length} cerrados)`, ''],
+    [act.filter(l => /reuni[oó]n realizada|propuesta|agendado/i.test(l.estado)).length, 'con reunión agendada, realizada o propuesta', ''],
+    [vencidos.length, 'seguimientos vencidos', vencidos.length ? 'alert' : ''],
+    [frios.length, 'llevan +30 días sin contacto', frios.length ? 'alert' : ''],
+    [avg + '%', 'probabilidad promedio (activos)', ''],
+  ].map(([v, l, c]) => `<div class="kpi ${c}"><span class="v">${v}</span><span class="l">${l}</span></div>`).join('');
+  renderActividad();
+
+  const hoy = [...act].filter(l => (l.vence !== null && l.vence <= 0) || l.dias === null || l.dias > 14)
+    .sort((a, b) => b.score - a.score).slice(0, 5);
+  $('today').innerHTML = hoy.map(l => {
+    const [c] = level(l.score);
+    const motivo = l.vence !== null && l.vence < 0 ? `Seguimiento vencido hace ${-l.vence} días` : l.dias === null ? 'Sin fecha de último contacto' : `${l.dias} días sin contacto`;
+    return `<div class="card" data-id="${l.id}">
+      <div class="ring" style="background:conic-gradient(var(--${c}) ${l.score * 3.6}deg, var(--line) 0)"><span>${l.score}%</span></div>
+      <div><div class="who">${esc(l.nombre)}</div><div class="co">${esc(l.empresa)} · ${esc(l.estado)}</div>
+      <div class="why">${motivo}. ${esc(l.detalle.slice(0, 110))}${l.detalle.length > 110 ? '…' : ''}</div></div></div>`;
+  }).join('') || '<p class="muted">Nada pendiente hoy.</p>';
+
+  const counts = ETAPAS.map(([e]) => [e, LEADS.filter(l => l.estado === e).length]).filter(([, n]) => n);
+  const otros = LEADS.filter(l => !BASE[l.estado] && !isClosed(l)).length; if (otros) counts.push(['Otro', otros]);
+  const cerr = LEADS.length - act.length; if (cerr) counts.push(['Cerrados', cerr]);
+  const max = Math.max(1, ...counts.map(c => c[1]));
+  $('funnel').innerHTML = counts.map(([e, n]) => `<div class="frow" data-e="${esc(e)}" aria-pressed="${fEstado === e}" role="button" tabindex="0">
+    <span>${esc(e.replace(' (pidió otra fecha)', ''))}</span><div class="track"><div class="fill" style="width:${n / max * 100}%"></div></div><span class="n">${n}</span></div>`).join('');
+
+  const estados = ['Todos', ...counts.map(c => c[0])];
+  $('chips').innerHTML = estados.map(e => `<button class="chip" data-e="${esc(e)}" aria-pressed="${fEstado === e}">${esc(e.replace(' (pidió otra fecha)', ''))}</button>`).join('');
+  renderRows();
+}
+
+function renderActividad() {
+  const reg = ACT.filter(a => a.registrada);
+  const tot = k => reg.reduce((s, a) => s + (+a[k] || 0), 0);
+  const ag = tot('agendadas'), meta = +META || 0, pct = meta ? Math.round(ag / meta * 100) : null;
+  $('meta').innerHTML = meta ? `<div class="metaline"><b>${ag}</b> de <b>${meta}</b> reuniones agendadas (meta mensual) <span class="pill ${pct >= 100 ? 'hi' : pct >= 60 ? 'mid' : 'lo'}">${pct}% de la meta</span></div>
+    <div class="track big"><div class="fill" style="width:${Math.min(100, pct)}%"></div></div>` : '';
+  $('act').innerHTML = ACT.length ? `<table class="mini"><thead><tr><th>Semana</th><th>Llamadas</th><th>WhatsApp</th><th>LinkedIn</th><th>Agendadas</th><th>Realizadas</th></tr></thead><tbody>
+    ${ACT.map(a => a.registrada ? `<tr><td>${esc(a.semana)}</td><td>${a.llamadas}</td><td>${a.whatsapp}</td><td>${a.linkedin}</td><td>${a.agendadas}</td><td>${a.realizadas}</td></tr>`
+      : `<tr><td>${esc(a.semana)}</td><td colspan="5" class="late">Sin registrar</td></tr>`).join('')}
+    <tr class="tot"><td>Total</td><td>${tot('llamadas')}</td><td>${tot('whatsapp')}</td><td>${tot('linkedin')}</td><td>${ag}</td><td>${tot('realizadas')}</td></tr></tbody></table>
+    ${tot('agendadas') ? `<p class="muted">De ${tot('llamadas') + tot('whatsapp') + tot('linkedin')} contactos hechos salieron ${ag} reuniones agendadas (1 de cada ${Math.round((tot('llamadas') + tot('whatsapp') + tot('linkedin')) / ag)}).</p>` : ''}`
+    : '<p class="muted">El archivo no trae la hoja de control comercial.</p>';
+}
+
+function renderRows() {
+  const rows = LEADS.filter(l => (fEstado === 'Todos' || l.estado === fEstado || (fEstado === 'Otro' && !BASE[l.estado] && !isClosed(l)) || (fEstado === 'Cerrados' && isClosed(l)))
+    && (!q || Object.values(l).join(' ').toLowerCase().includes(q)))
+    .sort((a, b) => { const x = a[sortK] ?? -1e9, y = b[sortK] ?? -1e9; return (x > y ? 1 : x < y ? -1 : 0) * sortDir; });
+  $('rows').innerHTML = rows.map(l => {
+    const [c, lab] = level(l.score);
+    return `<tr data-id="${l.id}">
+      <td>${isClosed(l) ? '<span class="pill closed">Cerrado</span>' : `<span class="pill ${c}">${l.score}% · ${lab}</span>`}<div class="muted">${esc(l.encargado)}</div></td>
+      <td><b>${esc(l.nombre)}</b><div class="muted">${esc(l.cargo)}</div></td>
+      <td>${esc(l.empresa)}<div class="muted">${esc(l.sector)}</div></td>
+      <td>${esc(l.estado)}<div class="muted">${esc(l.subestado)}</div></td>
+      <td>${l.dias === null ? '<span class="muted">Sin registro</span>' : `<span class="${l.dias > 30 ? 'late' : ''}">hace ${l.dias} días</span><div class="muted">${fmt(l.ultimo)}</div>`}</td>
+      <td>${l.vence === null ? '—' : l.vence < 0 ? `<span class="late">Vencida hace ${-l.vence} días</span>` : l.vence === 0 ? '<b>Hoy</b>' : `En ${l.vence} días`}<div class="muted">${fmt(l.prox)}</div></td>
+      <td>${esc(l.producto) || '<span class="muted">—</span>'}</td></tr>`;
+  }).join('') || '<tr><td colspan="7" class="muted">No hay contactos con ese filtro.</td></tr>';
+}
+
+function openDrawer(id) {
+  const l = LEADS.find(x => x.id === +id); if (!l) return;
+  const [c, lab] = level(l.score);
+  $('drawer').innerHTML = `<button class="close" id="closeD">✕</button>
+    <h3>${esc(l.nombre)}</h3><div class="sub">${esc(l.cargo)} · ${esc(l.empresa)}</div>
+    <p><span class="pill ${c}" style="font-size:15px">${l.score}% · probabilidad ${lab.toLowerCase()}</span></p>
+    <b>¿Por qué este puntaje?</b>
+    <ul class="reasons">${l.parts.map(([t, p]) => `<li><span>${esc(t)}</span><b>${p > 0 && t.startsWith('Etapa') ? p : (p > 0 ? '+' : '') + p}</b></li>`).join('')}</ul>
+    <b>Próxima acción</b><div class="note">${esc(l.detalle) || 'Sin detalle'}</div>
+    <dl>
+      <dt>Estado</dt><dd>${esc(l.estado)} ${l.subestado ? '· ' + esc(l.subestado) : ''}</dd>
+      <dt>Teléfono</dt><dd>${esc(l.telefono) || '—'}</dd><dt>Correo</dt><dd>${esc(l.correo) || '—'}</dd>
+      <dt>Canal</dt><dd>${esc(l.canal) || '—'}</dd><dt>Origen</dt><dd>${esc(l.origen) || '—'}</dd>
+      <dt>Producto</dt><dd>${esc(l.producto) || '—'}</dd><dt>Sector</dt><dd>${esc(l.sector) || '—'}</dd>
+      <dt>Ingresó</dt><dd>${fmt(l.ingreso)}</dd><dt>Último contacto</dt><dd>${fmt(l.ultimo)}</dd>
+      <dt>Próxima acción</dt><dd>${fmt(l.prox)}</dd><dt>Encargado</dt><dd>${esc(l.encargado)}</dd>
+      ${l.redirigio ? `<dt>Lo redirigió</dt><dd>${esc(l.redirigio)} ${esc(l.contactoRedirigio)}</dd>` : ''}
+    </dl>
+    ${l.notas ? `<b>Notas</b><div class="note">${esc(l.notas)}</div>` : ''}`;
+  $('drawer').classList.add('open');
+  $('closeD').onclick = () => $('drawer').classList.remove('open');
+}
+
+// ---------- Notificaciones de escritorio ----------
+function toast(t) { $('toast').textContent = t; $('toast').classList.add('show'); setTimeout(() => $('toast').classList.remove('show'), 3200); }
+function notify(title, body) {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+  new Notification(title, { body, tag: title });
+  return true;
+}
+function checkAlerts(force) {
+  const key = 'crm-alerta-' + today.toISOString().slice(0, 10);
+  let shown = false; try { shown = localStorage.getItem(key); } catch (e) {}
+  if (shown && !force) return;
+  const act = ALL.filter(l => !isClosed(l));
+  const vencidos = act.filter(l => l.vence !== null && l.vence < 0);
+  const calientes = act.filter(l => l.score >= 60 && (l.dias === null || l.dias > 14));
+  let ok = false;
+  if (vencidos.length) ok = notify(`${vencidos.length} seguimientos vencidos`, vencidos.slice(0, 3).map(l => `${l.nombre} (${l.empresa})`).join(', ') + (vencidos.length > 3 ? '…' : '')) || ok;
+  if (calientes.length) ok = notify(`${calientes.length} clientes con alta probabilidad esperan contacto`, calientes.slice(0, 3).map(l => `${l.empresa}: ${l.score}%`).join(' · ')) || ok;
+  if (ok) try { localStorage.setItem(key, '1'); } catch (e) {}
+}
+function syncNotifBtn() {
+  if (!('Notification' in window)) { $('notifBtn').textContent = 'Notificaciones no disponibles'; return; }
+  $('notifBtn').textContent = Notification.permission === 'granted' ? '🔔 Probar notificación' : '🔔 Activar notificaciones';
+}
+$('notifBtn').onclick = async () => {
+  if (!('Notification' in window)) return;
+  if (Notification.permission !== 'granted') await Notification.requestPermission();
+  syncNotifBtn();
+  if (Notification.permission === 'granted') { checkAlerts(true); toast('Listo: te avisaremos de los seguimientos al abrir la app y cada hora.'); }
+  else toast('El navegador bloqueó las notificaciones.');
+};
+setInterval(() => checkAlerts(false), 60 * 60 * 1000);
+
+// ---------- Eventos ----------
+$('q').oninput = e => { q = e.target.value.trim().toLowerCase(); renderRows(); };
+$('chips').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; fEstado = b.dataset.e; render(); };
+$('encs').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; fEnc = b.dataset.enc; render(); };
+$('funnel').onclick = e => { const r = e.target.closest('.frow'); if (!r) return; fEstado = fEstado === r.dataset.e ? 'Todos' : r.dataset.e; render(); };
+document.querySelector('thead').onclick = e => { const th = e.target.closest('th'); if (!th) return; const k = th.dataset.k; sortDir = sortK === k ? -sortDir : (k === 'score' || k === 'dias' ? -1 : 1); sortK = k; renderRows(); };
+$('rows').onclick = e => { const tr = e.target.closest('tr[data-id]'); if (tr) openDrawer(tr.dataset.id); };
+$('today').onclick = e => { const c = e.target.closest('.card'); if (c) openDrawer(c.dataset.id); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('drawer').classList.remove('open'); });
+$('file').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const wb = XLSX.read(await f.arrayBuffer(), { cellDates: true });
+  const data = { source: f.name, leads: [], actividad: [], metaReuniones: null };
+  const cell = v => v instanceof Date ? `${v.getDate()}/${v.getMonth() + 1}/${v.getFullYear()}` : String(v ?? '').trim();
+  for (const name of wb.SheetNames) {
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, defval: '', raw: true });
+    const hi = rows.slice(0, 5).findIndex(r => r.some(v => cell(v).toLowerCase() === 'nombre'));
+    if (hi >= 0) {
+      const head = rows[hi].map(cell);
+      // La columna sin título junto a "Estado actual" es el subestado.
+      head.forEach((h, j) => { if (!h && head[j - 1] === 'Estado actual') head[j] = 'Subestado'; });
+      rows.slice(hi + 1).forEach(r => { const o = {}; head.forEach((h, j) => { if (h) o[h] = cell(r[j]); }); if (o.Nombre) data.leads.push(o); });
+    } else if (rows.slice(0, 3).some(r => r.some(v => cell(v).includes('CONTROL COMERCIAL')))) {
+      rows.forEach(r => {
+        const a = cell(r[0]).toUpperCase();
+        if (a.startsWith('META MENSUAL REUNIONES')) data.metaReuniones = +r[1];
+        if (a.startsWith('SEMANA DEL')) data.actividad.push({ semana: cell(r[0]), llamadas: +r[2] || 0, whatsapp: +r[3] || 0, linkedin: +r[4] || 0, agendadas: +r[5] || 0, realizadas: +r[6] || 0, registrada: r.slice(2, 7).some(v => v !== '') });
+      });
+    }
+  }
+  if (!data.leads.length) { toast('No encontré una hoja con la columna "Nombre".'); return; }
+  load(data); toast(`Cargado: ${f.name} (${data.leads.length} contactos)`);
+};
+
+syncNotifBtn();
+load(window.CRM_DATA || { leads: [] });
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# Datos de clientes y llaves: nunca al repositorio
+data.js
+*.xlsx
+*.xls
+*.csv
+*.json
+.env*
