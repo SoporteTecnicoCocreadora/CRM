@@ -5,3 +5,6 @@ data.js
 *.csv
 *.json
 .env*
+
+# Clave para descifrar los datos en la web
+clave.txt

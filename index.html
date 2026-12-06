@@ -6,8 +6,8 @@
 <title>Ventas · Leads</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="data.js"></script>
+<script src="datos.enc.js"></script>
 <style>
 :root {
   --bg: #f4f6fa; --surface: #ffffff; --surface-2: #f8f9fc; --line: #e3e7ef;
@@ -151,9 +151,29 @@ table.mini tr.tot td { font-weight: 700; border-bottom: none; }
 @media (max-width: 1100px) { .grid3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .grid3 > :nth-child(2) { grid-column: 1 / -1; order: 3; } }
 @media (max-width: 760px) { .gcards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid3 { grid-template-columns: minmax(0, 1fr); } .board .search { min-width: 0; } }
 /* Pestañas */
-.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 16px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
-.tabs button { border: none; background: none; border-radius: 0; padding: 10px 16px; font-weight: 600; color: var(--ink-2); border-bottom: 2px solid transparent; margin-bottom: -1px; }
-.tabs button[aria-selected=true] { color: var(--accent); border-bottom-color: var(--accent); }
+.tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.tabs button { text-align: left; padding: 12px 16px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface); color: var(--ink-2); font-size: 13px; box-shadow: var(--shadow); }
+.tabs button b { display: block; font-size: 16px; color: var(--ink); }
+.tabs button[aria-selected=true] { border-color: var(--accent); background: linear-gradient(135deg, #5b6cf0, #7b4fe0); color: rgba(255,255,255,.9); }
+.tabs button[aria-selected=true] b { color: #fff; }
+/* Vista 3D */
+#scene3d { position: relative; height: 640px; border-radius: 14px; overflow: hidden; background: radial-gradient(ellipse at 50% 30%, #252b4a, #0d1020 75%); }
+#scene3d canvas { display: block; cursor: grab; }
+.tip3d { position: absolute; pointer-events: none; background: rgba(15, 18, 32, .92); color: #fff; padding: 8px 10px; border-radius: 10px; font-size: 12.5px; line-height: 1.4; opacity: 0; transition: opacity .12s; z-index: 2; max-width: 260px; }
+.tip3d b { font-size: 13.5px; }
+.leg3d { position: absolute; right: 16px; bottom: 14px; display: grid; grid-template-columns: auto auto; gap: 4px 8px; color: #cfd5ea; font-size: 11.5px; }
+.leg3d span { grid-column: 1 / -1; font-weight: 600; }
+.leg3d div { grid-column: 1 / -1; width: 180px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, rgb(74,111,221), rgb(240,160,40), rgb(232,76,61)); }
+.leg3d small:last-child { text-align: right; }
+/* Pantalla de clave */
+.lock { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: linear-gradient(135deg, #5b6cf0, #7b4fe0); }
+.lock[hidden] { display: none; }
+.lock form { background: var(--surface); padding: 28px; border-radius: 18px; width: min(380px, 90vw); display: grid; gap: 12px; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+.lock h2 { margin: 0; } .lock p { margin: 0; color: var(--ink-2); font-size: 14px; }
+.lock input { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); font-size: 15px; background: var(--surface-2); color: var(--ink); }
+.lock button { text-align: center; padding: 10px; border-radius: 10px; border: none; background: var(--accent); color: #fff; font-weight: 600; font-size: 15px; }
+.lockErr { color: var(--lo) !important; min-height: 1em; }
+@media (max-width: 640px) { .tabs { grid-template-columns: minmax(0, 1fr); } #scene3d { height: 480px; } }
 .block { margin-bottom: 16px; }
 .phead { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 12px; }
 .h3 { font-size: 13px; color: var(--ink-2); margin: 18px 0 10px; font-weight: 600; }
@@ -221,15 +241,13 @@ table.heat td.cell { border: 2px solid var(--surface); border-radius: 6px; font-
     </div>
     <div class="actions">
       <button id="notifBtn">🔔 Activar notificaciones</button>
-      <label class="btn" for="file">⟳ Cargar Excel actualizado</label>
-      <input type="file" id="file" accept=".xlsx,.xls,.csv">
     </div>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="Secciones">
-    <button role="tab" data-tab="seg" aria-selected="true">Seguimiento</button>
-    <button role="tab" data-tab="ventas" aria-selected="false">Ventas</button>
-    <button role="tab" data-tab="analisis" aria-selected="false">Análisis</button>
+    <button role="tab" data-tab="seg" aria-selected="true"><b>Propuesta 1</b> Tablero de colores</button>
+    <button role="tab" data-tab="ventas" aria-selected="false"><b>Propuesta 2</b> Boceto de Roberto</button>
+    <button role="tab" data-tab="p3d" aria-selected="false"><b>Propuesta 3</b> Vista 3D</button>
   </nav>
 
   <div class="actions" id="encs" style="margin-bottom:12px"></div>
@@ -351,8 +369,21 @@ table.heat td.cell { border: 2px solid var(--surface); border-radius: 6px; font-
       </section>
     </div>
   </div>
-</div>
 
+<!-- ================= PROPUESTA 3: VISTA 3D ================= -->
+  <div class="tabpane" id="tab-p3d" hidden>
+    <section class="panel">
+      <div class="phead"><div><h2>Embudo 3D de clientes</h2>
+        <p class="hint">Cada esfera es un contacto. El piso es su etapa (abajo Prospectos, arriba Venta), el tamaño y el color son su probabilidad de cierre. Arrastra para girar, rueda para acercar y clic en una esfera para ver el detalle.</p></div></div>
+      <div id="scene3d"><div class="tip3d" id="tip3d"></div>
+        <div class="leg3d"><span>Probabilidad</span><div></div><small>0 %</small><small>100 %</small></div></div>
+    </section>
+  </div>
+</div>
+<div class="lock" id="lock" hidden><form id="lockForm"><h2>Ventas · Leads calificados</h2>
+  <p>Los datos de los clientes están protegidos. Escribe la clave para verlos.</p>
+  <input id="lockIn" type="password" autocomplete="current-password" placeholder="Clave" aria-label="Clave">
+  <button type="submit">Entrar</button><p class="lockErr" id="lockErr"></p></form></div>
 <aside class="drawer" id="drawer" aria-label="Detalle del contacto"></aside>
 <div class="toast" id="toast"></div>
 
@@ -820,13 +851,17 @@ function renderAnalisis() {
 }
 
 // ---------- Navegación entre pestañas ----------
+let curTab = 'seg';
 function showTab(t) {
-  if (!['seg', 'ventas', 'analisis'].includes(t)) t = 'seg';
+  if (!['seg', 'ventas', 'p3d'].includes(t)) t = 'seg';
+  curTab = t;
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
-  document.querySelectorAll('.tabpane').forEach(p => p.hidden = p.id !== 'tab-' + t);
-  $('encs').style.display = t === 'analisis' ? 'none' : '';
+  // La propuesta 1 incluye el tablero de colores y debajo el análisis.
+  document.querySelectorAll('.tabpane').forEach(p => p.hidden = !(p.id === 'tab-' + t || (t === 'seg' && p.id === 'tab-analisis')));
   try { localStorage.setItem('crm-tab', t); } catch (e) {}
+  draw3D();
 }
+function draw3D() { if (curTab === 'p3d' && window.render3D && ALL.length) window.render3D(LEADS); }
 document.querySelector('.tabs').onclick = e => { const b = e.target.closest('button[data-tab]'); if (b) showTab(b.dataset.tab); };
 $('metaIn').onchange = e => { metaAnual = +e.target.value || 0; try { localStorage.setItem('crm-meta', metaAnual); } catch (er) {} renderVentas(); };
 $('vTemp').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; fTemp = b.dataset.t; renderVentas(); };
@@ -873,38 +908,132 @@ $('groups').onclick = e => {
   const tr = e.target.closest('tr[data-id]'); if (tr) openDrawer(tr.dataset.id);
 };
 $('toggleAll').onclick = () => { if (collapsed.size === GRUPOS.length) collapsed.clear(); else GRUPOS.forEach(g => collapsed.add(g[0])); renderRows(); };
-$('encs').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; fEnc = b.dataset.enc; render(); };
+$('encs').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; fEnc = b.dataset.enc; render(); draw3D(); };
 $('today').onclick = e => { const c = e.target.closest('.fitem'); if (c) openDrawer(c.dataset.id); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('drawer').classList.remove('open'); });
-$('file').onchange = async e => {
-  const f = e.target.files[0]; if (!f) return;
-  const wb = XLSX.read(await f.arrayBuffer(), { cellDates: true });
-  const data = { source: f.name, leads: [], actividad: [], metaReuniones: null };
-  const cell = v => v instanceof Date ? `${v.getDate()}/${v.getMonth() + 1}/${v.getFullYear()}` : String(v ?? '').trim();
-  for (const name of wb.SheetNames) {
-    const rows = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, defval: '', raw: true });
-    const hi = rows.slice(0, 5).findIndex(r => r.some(v => cell(v).toLowerCase() === 'nombre'));
-    if (hi >= 0) {
-      const head = rows[hi].map(cell);
-      // La columna sin título junto a "Estado actual" es el subestado.
-      head.forEach((h, j) => { if (!h && head[j - 1] === 'Estado actual') head[j] = 'Subestado'; });
-      rows.slice(hi + 1).forEach(r => { const o = {}; head.forEach((h, j) => { if (h) o[h] = cell(r[j]); }); if (o.Nombre) data.leads.push(o); });
-    } else if (rows.slice(0, 3).some(r => r.some(v => cell(v).includes('CONTROL COMERCIAL')))) {
-      rows.forEach(r => {
-        const a = cell(r[0]).toUpperCase();
-        if (a.startsWith('META MENSUAL REUNIONES')) data.metaReuniones = +r[1];
-        if (a.startsWith('SEMANA DEL')) data.actividad.push({ semana: cell(r[0]), llamadas: +r[2] || 0, whatsapp: +r[3] || 0, linkedin: +r[4] || 0, agendadas: +r[5] || 0, realizadas: +r[6] || 0, registrada: r.slice(2, 7).some(v => v !== '') });
-      });
-    }
-  }
-  if (!data.leads.length) { toast('No encontré una hoja con la columna "Nombre".'); return; }
-  load(data); toast(`Cargado: ${f.name} (${data.leads.length} contactos)`);
-};
-
 syncNotifBtn();
-load(window.CRM_DATA || { leads: [] });
 let tab0 = 'seg'; try { tab0 = localStorage.getItem('crm-tab') || 'seg'; } catch (e) {}
 showTab(location.hash.slice(1) || tab0);
+
+// ---------- Datos: data.js en el computador, o datos.enc.js cifrado en la web ----------
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function descifrar(clave) {
+  const E = window.CRM_ENC;
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(clave), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(E.salt), iterations: E.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const plano = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(E.iv) }, key, b64(E.ct));
+  return JSON.parse(new TextDecoder().decode(plano));
+}
+async function abrir(clave, recordar) {
+  try {
+    const data = await descifrar(clave);
+    if (recordar) try { localStorage.setItem('crm-clave', clave); } catch (e) {}
+    $('lock').hidden = true; load(data); draw3D(); return true;
+  } catch (e) { return false; }
+}
+$('lockForm').onsubmit = async e => {
+  e.preventDefault();
+  $('lockErr').textContent = '';
+  if (!(await abrir($('lockIn').value.trim(), true))) $('lockErr').textContent = 'Clave incorrecta.';
+};
+(async () => {
+  if (window.CRM_DATA) { load(window.CRM_DATA); draw3D(); return; }
+  if (!window.CRM_ENC) { load({ leads: [] }); return; }
+  let guardada = null; try { guardada = localStorage.getItem('crm-clave'); } catch (e) {}
+  if (guardada && await abrir(guardada, false)) return;
+  $('lock').hidden = false; $('lockIn').focus();
+})();
+</script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<script type="module">
+// ---------- Propuesta 3: embudo 3D ----------
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const box = document.getElementById('scene3d'), tip = document.getElementById('tip3d');
+let renderer, scene, camera, controls, grupo, esferas = [], hover = null;
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+// Pisos del embudo: abajo los cerrados, luego Prospectos → Venta.
+const PISOS = ['Cerrados', ...STAGES];
+const radio = i => i === 0 ? 7.4 : 7 - (i - 1) * 0.85;
+const alto = i => i * 1.55;
+
+function etiqueta(texto, sub) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 128;
+  const g = c.getContext('2d');
+  g.fillStyle = 'rgba(255,255,255,.95)'; g.font = '600 46px Inter, Segoe UI, sans-serif'; g.fillText(texto, 8, 56);
+  g.fillStyle = 'rgba(200,208,235,.85)'; g.font = '36px Inter, Segoe UI, sans-serif'; g.fillText(sub, 8, 106);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthWrite: false, transparent: true }));
+  sp.scale.set(4, 1, 1); return sp;
+}
+
+function init() {
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  box.prepend(renderer.domElement);
+  scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(0x0d1020, 26, 48);
+  camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
+  camera.position.set(15, 13, 17);
+  controls = new OrbitControls(camera, renderer.domElement);
+  controls.target.set(0, 4.5, 0); controls.enableDamping = true; controls.autoRotate = true; controls.autoRotateSpeed = 0.7;
+  controls.minDistance = 8; controls.maxDistance = 40;
+  renderer.domElement.addEventListener('pointerdown', () => controls.autoRotate = false);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+  const sol = new THREE.DirectionalLight(0xffffff, 1.4); sol.position.set(8, 20, 10); scene.add(sol);
+  const luz2 = new THREE.PointLight(0x7b4fe0, 40, 40); luz2.position.set(-8, 6, -6); scene.add(luz2);
+  const grid = new THREE.GridHelper(30, 30, 0x3a4170, 0x232845); grid.position.y = -0.6; scene.add(grid);
+  new ResizeObserver(tam).observe(box); tam();
+  renderer.domElement.addEventListener('pointermove', e => {
+    const r = renderer.domElement.getBoundingClientRect();
+    mouse.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+    ray.setFromCamera(mouse, camera);
+    const hit = ray.intersectObjects(esferas)[0];
+    if (hover && hover !== hit?.object) hover.scale.setScalar(1);
+    hover = hit ? hit.object : null;
+    if (hover) {
+      hover.scale.setScalar(1.5);
+      const l = hover.userData;
+      tip.innerHTML = `<b>${esc(l.nombre)}</b><br>${esc(l.empresa)}<br>${esc(l.estado || 'Sin estado')} · <b>${l.score}%</b>`;
+      tip.style.left = Math.min(e.clientX - r.left + 14, r.width - 270) + 'px'; tip.style.top = (e.clientY - r.top + 14) + 'px';
+      tip.style.opacity = 1; renderer.domElement.style.cursor = 'pointer';
+    } else { tip.style.opacity = 0; renderer.domElement.style.cursor = 'grab'; }
+  });
+  renderer.domElement.addEventListener('click', () => { if (hover) openDrawer(hover.userData.id); });
+  (function loop() { requestAnimationFrame(loop); if (box.offsetParent) { controls.update(); renderer.render(scene, camera); } })();
+}
+function tam() { const w = box.clientWidth, h = box.clientHeight; if (!w) return; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+
+window.render3D = leads => {
+  if (!renderer) init();
+  if (grupo) { scene.remove(grupo); grupo.traverse(o => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose(); }); }
+  grupo = new THREE.Group(); esferas = []; scene.add(grupo);
+  const porPiso = PISOS.map(() => []);
+  leads.forEach(l => porPiso[isClosed(l) ? 0 : stageOf(l) + 1].push(l));
+  porPiso.forEach((ls, i) => {
+    const y = alto(i), R = radio(i);
+    const anillo = new THREE.Mesh(new THREE.TorusGeometry(R, 0.05, 12, 120), new THREE.MeshStandardMaterial({ color: i ? 0x8f9cff : 0x6b7085, emissive: i ? 0x3a3fa0 : 0x22242e }));
+    anillo.rotation.x = Math.PI / 2; anillo.position.y = y; grupo.add(anillo);
+    const disco = new THREE.Mesh(new THREE.CircleGeometry(R, 64), new THREE.MeshBasicMaterial({ color: 0x7b8cff, transparent: true, opacity: i ? 0.06 : 0.03, side: THREE.DoubleSide, depthWrite: false }));
+    disco.rotation.x = -Math.PI / 2; disco.position.y = y; grupo.add(disco);
+    const et = etiqueta(PISOS[i], `${ls.length} contacto${ls.length === 1 ? '' : 's'}`);
+    et.position.set(R + 2.4, y + 0.3, 0); grupo.add(et);
+    // Los de mayor probabilidad quedan hacia el frente, en espiral para no taparse.
+    ls.sort((a, b) => b.score - a.score).forEach((l, k) => {
+      const ang = k / Math.max(ls.length, 1) * Math.PI * 2 + i * 0.4, rr = R * (ls.length > 24 ? (k % 2 ? 0.78 : 0.95) : 0.88);
+      const size = 0.17 + l.score / 260;
+      const col = new THREE.Color(i ? heatColor(l.score) : 'rgb(130,135,150)');
+      const m = new THREE.Mesh(new THREE.SphereGeometry(size, 24, 16), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.35 + l.score / 200, roughness: 0.35, metalness: 0.1 }));
+      m.position.set(Math.cos(ang) * rr, y + size, Math.sin(ang) * rr);
+      m.userData = l; grupo.add(m); esferas.push(m);
+    });
+  });
+  // Columna central que conecta los pisos.
+  const eje = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, alto(PISOS.length - 1) + 0.6, 12), new THREE.MeshBasicMaterial({ color: 0x5b6cf0, transparent: true, opacity: 0.5 }));
+  eje.position.y = alto(PISOS.length - 1) / 2; grupo.add(eje);
+  tam();
+};
+if (typeof draw3D === 'function') draw3D();
 </script>
 </body>
 </html>
