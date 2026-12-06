@@ -15,6 +15,8 @@
   --brand: #2b2e4a; --accent: #4b5bd6; --accent-bg: #eceefe;
   --hi: #1e7a4c; --hi-bg: #e2f4ea; --mid: #a26300; --mid-bg: #fdf1dc; --lo: #b3261e; --lo-bg: #fbe5e3;
   --shadow: 0 1px 2px rgba(20, 30, 60, .06), 0 4px 14px rgba(20, 30, 60, .05);
+  --t-hot: #e5484d; --t-warm: #f0a028; --t-cold: #4a6fdd;
+  --g-purple: #a25ddc; --g-green: #00c875; --g-blue: #579bfc; --g-orange: #fdab3d; --g-red: #e2445c; --g-gray: #a3a8b5;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -93,6 +95,61 @@ table.mini tr.tot td { font-weight: 700; border-bottom: none; }
 .close { float: right; }
 .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--brand); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; }
 .toast.show { opacity: 1; }
+/* Tarjetas con degradado (estilo Dashpro) */
+.gcards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+.gcard { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 18px; border-radius: 16px; color: #fff; box-shadow: 0 8px 22px rgba(40, 40, 90, .14); min-width: 0; }
+.gcard.g1 { background: linear-gradient(135deg, #5b6cf0, #7b4fe0); }
+.gcard.g2 { background: linear-gradient(135deg, #00b894, #00a3a3); }
+.gcard.g3 { background: linear-gradient(135deg, #ff7a59, #e5484d); }
+.gcard.g4 { background: linear-gradient(135deg, #f7a531, #e9771c); }
+.gcard .gl { display: block; font-size: 13px; opacity: .92; font-weight: 500; }
+.gcard .gv { display: block; font-size: 32px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; margin: 4px 0 2px; }
+.gcard .gs { display: block; font-size: 12px; opacity: .85; }
+.gcard .gi { flex: none; width: 42px; height: 42px; border-radius: 12px; background: rgba(255, 255, 255, .22); display: grid; place-items: center; }
+.gcard .gi svg { width: 22px; height: 22px; }
+.grid3 { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; }
+/* Dona de temperatura */
+.donut { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; justify-content: center; }
+.donut svg { width: 170px; flex: none; }
+.donut .dv { font: 700 30px Inter, sans-serif; fill: var(--ink); }
+.donut .dl { font: 12px Inter, sans-serif; fill: var(--ink-3); }
+.dleg { display: grid; gap: 8px; min-width: 150px; }
+.dleg div { display: grid; grid-template-columns: 12px 1fr auto 28px; gap: 8px; align-items: center; font-size: 13px; }
+.dleg i { width: 12px; height: 12px; border-radius: 50%; }
+.dleg b { font-size: 16px; } .dleg small { color: var(--ink-3); text-align: right; }
+.heatscale { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--ink-3); margin-top: 14px; }
+.heatscale div { flex: 1; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--t-cold), var(--t-warm), var(--t-hot)); }
+/* Lista "Hoy" (estilo Activity) */
+.feed { display: grid; gap: 2px; }
+.fitem { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px 10px; align-items: center; padding: 8px 6px; border-radius: 10px; cursor: pointer; }
+.fitem:hover { background: var(--surface-2); }
+.fdot { width: 44px; height: 44px; border-radius: 12px; color: #fff; font-weight: 700; font-size: 13px; display: grid; place-items: center; grid-row: span 2; }
+.fitem .who { font-weight: 600; font-size: 13.5px; } .fitem .co { color: var(--ink-2); font-size: 12.5px; }
+.fwhy { grid-column: 2; font-size: 12px; color: var(--lo); font-weight: 500; }
+/* Tablero tipo monday */
+.grp { margin-bottom: 18px; }
+.ghead { border: none; background: none; padding: 6px 0; font-size: 17px; font-weight: 700; color: var(--gc); display: flex; align-items: baseline; gap: 8px; border-radius: 0; }
+.ghead small { font-size: 12.5px; font-weight: 500; color: var(--ink-3); }
+.ghead .caret { width: 14px; font-size: 14px; }
+.btable { border-left: 5px solid var(--gc); border-radius: 6px; min-width: 900px; }
+.btable { table-layout: fixed; width: 100%; }
+.btable th:nth-child(1) { width: 26%; } .btable th:nth-child(2) { width: 6%; } .btable th:nth-child(3) { width: 17%; }
+.btable th:nth-child(4) { width: 11%; } .btable th:nth-child(5) { width: 15%; } .btable th:nth-child(6) { width: 14%; } .btable th:nth-child(7) { width: 11%; }
+.btable td { overflow: hidden; text-overflow: ellipsis; } .btable td:nth-child(6) { white-space: nowrap; }
+.btable th { text-align: center; background: var(--surface); }
+.btable th:first-child { text-align: left; }
+.btable td { border: 1px solid var(--line); padding: 8px 10px; vertical-align: middle; text-align: center; font-size: 13px; }
+.btable td.bname { text-align: left; } .bname b { display: block; font-weight: 600; } .bname .muted { display: block; }
+.btable tbody tr:hover td { background: var(--surface-2); }
+.btable td.scell { color: #fff; font-weight: 600; font-size: 12.5px; min-width: 150px; }
+.btable tbody tr:hover td.scell { filter: brightness(1.05); background: inherit; }
+.av { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: #fff; font-size: 11px; font-weight: 700; }
+.pbar { display: inline-block; vertical-align: middle; width: 70px; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin-right: 6px; }
+.pbar i { display: block; height: 100%; border-radius: 4px; }
+.pnum { font-weight: 600; font-size: 12.5px; }
+.board .search { min-width: 240px; }
+@media (max-width: 1100px) { .grid3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .grid3 > :nth-child(2) { grid-column: 1 / -1; order: 3; } }
+@media (max-width: 760px) { .gcards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid3 { grid-template-columns: minmax(0, 1fr); } .board .search { min-width: 0; } }
 /* Pestañas */
 .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 16px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 .tabs button { border: none; background: none; border-radius: 0; padding: 10px 16px; font-weight: 600; color: var(--ink-2); border-bottom: 2px solid transparent; margin-bottom: -1px; }
@@ -179,40 +236,42 @@ table.heat td.cell { border: 2px solid var(--surface); border-radius: 6px; font-
 
   <!-- ================= PESTAÑA 1: SEGUIMIENTO ================= -->
   <div class="tabpane" id="tab-seg">
-  <section class="kpis" id="kpis" aria-label="Resumen"></section>
+  <section class="gcards" id="kpis" aria-label="Resumen"></section>
 
-  <div class="grid">
+  <div class="grid3">
     <section class="panel">
-      <h2>Hoy: a quién contactar primero</h2>
-      <p class="hint">Los 5 con más probabilidad que necesitan seguimiento.</p>
-      <div class="today" id="today"></div>
+      <div class="phead"><h2>Temperatura de la cartera</h2></div>
+      <p class="hint">Contactos activos según su probabilidad de cierre.</p>
+      <div id="tempDonut"></div>
     </section>
     <section class="panel">
-      <h2>Embudo de ventas</h2>
-      <p class="hint">Clic en una etapa para filtrar la lista.</p>
-      <div class="funnel" id="funnel"></div>
+      <div class="phead"><h2>Contactos trabajados por semana</h2><span class="legend"><i class="sw line"></i>Último contacto registrado</span></div>
+      <p class="hint">Cuántos contactos tuvieron su último contacto en cada semana.</p>
+      <div id="weekCurve" class="chart"></div>
+    </section>
+    <section class="panel">
+      <h2>Hoy: a quién contactar</h2>
+      <p class="hint">Los de mayor probabilidad que necesitan seguimiento.</p>
+      <div class="feed" id="today"></div>
     </section>
   </div>
 
-  <section class="panel" style="margin-bottom:16px">
+  <section class="panel board">
+    <div class="phead">
+      <h2>Tablero de contactos</h2>
+      <div class="actions">
+        <input class="search" id="q" type="search" placeholder="Buscar nombre, empresa, nota…" aria-label="Buscar">
+        <button id="toggleAll">Contraer todo</button>
+      </div>
+    </div>
+    <div id="groups"></div>
+  </section>
+
+  <section class="panel" style="margin-top:16px">
     <h2>Actividad comercial registrada</h2>
     <p class="hint">Tomado de la hoja "Control comercial".</p>
     <div id="meta"></div>
     <div class="tablewrap" id="act"></div>
-  </section>
-
-  <section class="panel">
-    <div class="toolbar">
-      <input class="search" id="q" type="search" placeholder="Buscar nombre, empresa, nota…" aria-label="Buscar">
-      <div id="chips" class="actions"></div>
-    </div>
-    <div class="tablewrap"><table>
-      <thead><tr>
-        <th data-k="score">Probabilidad ▾</th><th data-k="nombre">Contacto</th><th data-k="empresa">Empresa</th><th data-k="estado">Estado</th>
-        <th data-k="dias">Último contacto</th><th data-k="vence">Próxima acción</th><th data-k="producto">Producto</th>
-      </tr></thead>
-      <tbody id="rows"></tbody>
-    </table></div>
   </section>
   </div>
 
@@ -407,35 +466,31 @@ function render() {
   const encs = [...new Set(ALL.map(l => l.encargado).filter(Boolean))].sort();
   $('sub').innerHTML = `${ALL.length} contactos · ${esc(source)} · hoy ${today.toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' })}`;
   $('encs').innerHTML = ['Todos', ...encs].map(e => `<button class="chip" data-enc="${esc(e)}" aria-pressed="${fEnc === e}">${e === 'Todos' ? 'Todo el equipo' : 'Encargado ' + esc(e)}</button>`).join('');
+  const reun = act.filter(l => /reuni[oó]n realizada|propuesta|agendado/i.test(l.estado)).length;
+  const ICON = {
+    users: '<path d="M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1"/><circle cx="9" cy="7" r="4"/><path d="M22 19v-1a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+    cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    gauge: '<path d="M12 14l4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/>',
+  };
   $('kpis').innerHTML = [
-    [act.length, `contactos activos (${LEADS.length - act.length} cerrados)`, ''],
-    [act.filter(l => /reuni[oó]n realizada|propuesta|agendado/i.test(l.estado)).length, 'con reunión agendada, realizada o propuesta', ''],
-    [vencidos.length, 'seguimientos vencidos', vencidos.length ? 'alert' : ''],
-    [frios.length, 'llevan +30 días sin contacto', frios.length ? 'alert' : ''],
-    [avg + '%', 'probabilidad promedio (activos)', ''],
-  ].map(([v, l, c]) => `<div class="kpi ${c}"><span class="v">${v}</span><span class="l">${l}</span></div>`).join('');
+    ['g1', ICON.users, act.length, 'Contactos activos', `${LEADS.length - act.length} cerrados`],
+    ['g2', ICON.cal, reun, 'Con reunión o propuesta', `${pct(reun, act.length)}% de los activos`],
+    ['g3', ICON.clock, vencidos.length, 'Seguimientos vencidos', `${frios.length} llevan +30 días sin contacto`],
+    ['g4', ICON.gauge, avg + '%', 'Probabilidad promedio', 'de los contactos activos'],
+  ].map(([g, ic, v, l, s]) => `<div class="gcard ${g}"><div><span class="gl">${l}</span><span class="gv">${v}</span><span class="gs">${s}</span></div>
+    <span class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg></span></div>`).join('');
   renderActividad();
+  renderTemp(act);
+  renderWeekCurve();
 
   const hoy = [...act].filter(l => (l.vence !== null && l.vence <= 0) || l.dias === null || l.dias > 14)
-    .sort((a, b) => b.score - a.score).slice(0, 5);
+    .sort((a, b) => b.score - a.score).slice(0, 6);
   $('today').innerHTML = hoy.map(l => {
-    const [c] = level(l.score);
-    const motivo = l.vence !== null && l.vence < 0 ? `Seguimiento vencido hace ${-l.vence} días` : l.dias === null ? 'Sin fecha de último contacto' : `${l.dias} días sin contacto`;
-    return `<div class="card" data-id="${l.id}">
-      <div class="ring" style="background:conic-gradient(var(--${c}) ${l.score * 3.6}deg, var(--line) 0)"><span>${l.score}%</span></div>
-      <div><div class="who">${esc(l.nombre)}</div><div class="co">${esc(l.empresa)} · ${esc(l.estado)}</div>
-      <div class="why">${motivo}. ${esc(l.detalle.slice(0, 110))}${l.detalle.length > 110 ? '…' : ''}</div></div></div>`;
+    const motivo = l.vence !== null && l.vence < 0 ? `Vencido hace ${-l.vence} días` : l.dias === null ? 'Sin fecha de último contacto' : `${l.dias} días sin contacto`;
+    return `<div class="fitem" data-id="${l.id}"><span class="fdot" style="background:${heatColor(l.score)}">${l.score}%</span>
+      <div><div class="who">${esc(l.nombre)}</div><div class="co">${esc(l.empresa)}</div></div><span class="fwhy">${motivo}</span></div>`;
   }).join('') || '<p class="muted">Nada pendiente hoy.</p>';
-
-  const counts = ETAPAS.map(([e]) => [e, LEADS.filter(l => l.estado === e).length]).filter(([, n]) => n);
-  const otros = LEADS.filter(l => !BASE[l.estado] && !isClosed(l)).length; if (otros) counts.push(['Otro', otros]);
-  const cerr = LEADS.length - act.length; if (cerr) counts.push(['Cerrados', cerr]);
-  const max = Math.max(1, ...counts.map(c => c[1]));
-  $('funnel').innerHTML = counts.map(([e, n]) => `<div class="frow" data-e="${esc(e)}" aria-pressed="${fEstado === e}" role="button" tabindex="0">
-    <span>${esc(e.replace(' (pidió otra fecha)', ''))}</span><div class="track"><div class="fill" style="width:${n / max * 100}%"></div></div><span class="n">${n}</span></div>`).join('');
-
-  const estados = ['Todos', ...counts.map(c => c[0])];
-  $('chips').innerHTML = estados.map(e => `<button class="chip" data-e="${esc(e)}" aria-pressed="${fEstado === e}">${esc(e.replace(' (pidió otra fecha)', ''))}</button>`).join('');
   renderRows();
   renderVentas();
   renderAnalisis();
@@ -455,21 +510,97 @@ function renderActividad() {
     : '<p class="muted">El archivo no trae la hoja de control comercial.</p>';
 }
 
+// Color continuo según probabilidad: azul (frío) → ámbar → rojo (caliente). Siempre acompañado del número.
+function heatColor(s) {
+  const stops = [[0, [74, 111, 221]], [35, [74, 111, 221]], [50, [240, 160, 40]], [65, [232, 76, 61]], [100, [200, 40, 60]]];
+  let i = stops.findIndex(([v]) => v >= s); if (i <= 0) i = 1;
+  const [a, ca] = stops[i - 1], [b, cb] = stops[i], t = Math.min(1, Math.max(0, (s - a) / ((b - a) || 1)));
+  return `rgb(${ca.map((c, k) => Math.round(c + (cb[k] - c) * t)).join(',')})`;
+}
+const TEMP_BANDS = [['60–100 %', 60, 101, 'var(--t-hot)'], ['35–59 %', 35, 60, 'var(--t-warm)'], ['0–34 %', 0, 35, 'var(--t-cold)']];
+
+function renderTemp(act) {
+  const n = Math.max(1, act.length), R = 70, C = 2 * Math.PI * R;
+  let off = 0;
+  const parts = TEMP_BANDS.map(([lab, lo, hi, col]) => { const k = act.filter(l => l.score >= lo && l.score < hi).length; return { lab, k, p: k / n, col }; });
+  const arcs = parts.map(x => { const len = x.p * C, gap = x.k && x.p < 1 ? 3 : 0;
+    const s = `<circle r="${R}" cx="90" cy="90" fill="none" stroke="${x.col}" stroke-width="22" stroke-dasharray="${Math.max(0, len - gap)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 90 90)"><title>${x.lab}: ${x.k} contactos (${Math.round(x.p * 100)}%)</title></circle>`;
+    off += len; return s; }).join('');
+  const top = parts.reduce((a, b) => b.k > a.k ? b : a);
+  $('tempDonut').innerHTML = `<div class="donut"><svg viewBox="0 0 180 180" role="img" aria-label="Distribución de probabilidad">
+      <circle r="${R}" cx="90" cy="90" fill="none" stroke="var(--surface-2)" stroke-width="22"/>${arcs}
+      <text x="90" y="86" text-anchor="middle" class="dv">${act.length}</text><text x="90" y="106" text-anchor="middle" class="dl">activos</text></svg>
+    <div class="dleg">${parts.map(x => `<div><i style="background:${x.col}"></i><span>${x.lab}</span><b>${Math.round(x.p * 100)}%</b><small>${x.k}</small></div>`).join('')}</div></div>
+    <div class="heatscale"><span>Frío</span><div></div><span>Caliente</span></div>`;
+}
+
+function renderWeekCurve() {
+  const wk = d => { const x = new Date(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x.getTime(); };
+  const withDate = LEADS.filter(l => l.ultimo);
+  if (!withDate.length) { $('weekCurve').innerHTML = '<div class="empty">Sin fechas de último contacto.</div>'; return; }
+  const first = wk(Math.min(...withDate.map(l => l.ultimo))), last = wk(today);
+  const keys = []; for (let t = first; t <= last; t += 7 * DAY) keys.push(t);
+  const cnt = keys.map(k => withDate.filter(l => wk(l.ultimo) === k).length);
+  const W = 520, H = 210, P = { l: 28, r: 10, t: 14, b: 28 }, mx = Math.max(1, ...cnt);
+  const x = i => P.l + (W - P.l - P.r) * i / Math.max(1, keys.length - 1), y = v => H - P.b - (H - P.t - P.b) * v / mx;
+  // Curva suave (Catmull-Rom → Bézier)
+  const pts = cnt.map((v, i) => [x(i), y(v)]);
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    d += ` C${p1[0] + (p2[0] - p0[0]) / 6},${Math.min(H - P.b, p1[1] + (p2[1] - p0[1]) / 6)} ${p2[0] - (p3[0] - p1[0]) / 6},${Math.min(H - P.b, p2[1] - (p3[1] - p1[1]) / 6)} ${p2[0]},${p2[1]}`;
+  }
+  const lastActive = keys[cnt.map(v => v > 0).lastIndexOf(true)];
+  $('weekCurve').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Contactos por semana">
+    <defs><linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".28"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
+    ${[0, .5, 1].map(f => `<line x1="${P.l}" x2="${W - P.r}" y1="${y(mx * f)}" y2="${y(mx * f)}" stroke="var(--line)"/><text x="${P.l - 6}" y="${y(mx * f) + 4}" text-anchor="end">${Math.round(mx * f)}</text>`).join('')}
+    <path d="${d} L${x(keys.length - 1)},${H - P.b} L${x(0)},${H - P.b} Z" fill="url(#gArea)"/>
+    <path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+    ${pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="9" fill="transparent"><title>Semana del ${fmt(new Date(keys[i]))}: ${cnt[i]} contactos</title></circle>${cnt[i] === mx ? `<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>` : ''}`).join('')}
+    ${keys.map((k, i) => i % Math.ceil(keys.length / 6) === 0 || i === keys.length - 1 ? `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${fmt(new Date(k))}</text>` : '').join('')}
+  </svg><p class="muted">Último contacto registrado: semana del ${fmt(new Date(lastActive))}.</p>`;
+}
+
+// Tablero tipo monday: grupos por etapa, estado como celda de color.
+const GRUPOS = [
+  ['Propuesta y oportunidad', l => !isClosed(l) && stageOf(l) >= 3, 'var(--g-purple)'],
+  ['Reunión realizada', l => !isClosed(l) && stageOf(l) === 2, 'var(--g-green)'],
+  ['En conversación', l => !isClosed(l) && stageOf(l) === 1, 'var(--g-blue)'],
+  ['Por contactar o sin respuesta', l => !isClosed(l) && stageOf(l) === 0, 'var(--g-orange)'],
+  ['Cerrados', l => isClosed(l), 'var(--g-gray)'],
+];
+function estadoColor(e) {
+  e = (e || '').toLowerCase();
+  if (/propuesta/.test(e)) return 'var(--g-purple)';
+  if (/reuni[oó]n realizada|agendado/.test(e)) return 'var(--g-green)';
+  if (/conversaci|revisando/.test(e)) return 'var(--g-blue)';
+  if (/pend|reagend|contactar futuro/.test(e)) return 'var(--g-orange)';
+  if (/no interes|cerrado|perfil consultor|redirigido/.test(e)) return 'var(--g-red)';
+  return 'var(--g-gray)';
+}
+const ENC_COL = { RB: '#6c5ce7', AM: '#00a3a3' };
+const collapsed = new Set();
 function renderRows() {
-  const rows = LEADS.filter(l => (fEstado === 'Todos' || l.estado === fEstado || (fEstado === 'Otro' && !BASE[l.estado] && !isClosed(l)) || (fEstado === 'Cerrados' && isClosed(l)))
-    && (!q || Object.values(l).join(' ').toLowerCase().includes(q)))
-    .sort((a, b) => { const x = a[sortK] ?? -1e9, y = b[sortK] ?? -1e9; return (x > y ? 1 : x < y ? -1 : 0) * sortDir; });
-  $('rows').innerHTML = rows.map(l => {
-    const [c, lab] = level(l.score);
-    return `<tr data-id="${l.id}">
-      <td>${isClosed(l) ? '<span class="pill closed">Cerrado</span>' : `<span class="pill ${c}">${l.score}% · ${lab}</span>`}<div class="muted">${esc(l.encargado)}</div></td>
-      <td><b>${esc(l.nombre)}</b><div class="muted">${esc(l.cargo)}</div></td>
-      <td>${esc(l.empresa)}<div class="muted">${esc(l.sector)}</div></td>
-      <td>${esc(l.estado)}<div class="muted">${esc(l.subestado)}</div></td>
-      <td>${l.dias === null ? '<span class="muted">Sin registro</span>' : `<span class="${l.dias > 30 ? 'late' : ''}">hace ${l.dias} días</span><div class="muted">${fmt(l.ultimo)}</div>`}</td>
-      <td>${l.vence === null ? '—' : l.vence < 0 ? `<span class="late">Vencida hace ${-l.vence} días</span>` : l.vence === 0 ? '<b>Hoy</b>' : `En ${l.vence} días`}<div class="muted">${fmt(l.prox)}</div></td>
-      <td>${esc(l.producto) || '<span class="muted">—</span>'}</td></tr>`;
-  }).join('') || '<tr><td colspan="7" class="muted">No hay contactos con ese filtro.</td></tr>';
+  const rows = LEADS.filter(l => !q || Object.values(l).join(' ').toLowerCase().includes(q));
+  $('groups').innerHTML = GRUPOS.map(([name, fn, col]) => {
+    const ls = rows.filter(fn).sort((a, b) => b.score - a.score);
+    if (!ls.length) return '';
+    const shut = collapsed.has(name);
+    const avg = Math.round(ls.reduce((s, l) => s + l.score, 0) / ls.length);
+    return `<div class="grp" style="--gc:${col}">
+      <button class="ghead" data-g="${esc(name)}" aria-expanded="${!shut}"><span class="caret">${shut ? '▸' : '▾'}</span>${esc(name)}<small>${ls.length} contactos${name !== 'Cerrados' ? ` · ${avg}% promedio` : ''}</small></button>
+      ${shut ? '' : `<div class="tablewrap"><table class="btable"><thead><tr><th>Contacto</th><th>Resp.</th><th>Empresa</th><th>Último contacto</th><th>Estado</th><th>Probabilidad</th><th>Próxima acción</th></tr></thead><tbody>
+      ${ls.map(l => `<tr data-id="${l.id}">
+        <td class="bname"><b>${esc(l.nombre)}</b><span class="muted">${esc(l.cargo)}</span></td>
+        <td><span class="av" style="background:${ENC_COL[l.encargado] || '#8a93a6'}" title="Encargado ${esc(l.encargado || 'sin asignar')}">${esc(l.encargado || '?')}</span></td>
+        <td>${esc(l.empresa)}</td>
+        <td class="${l.dias !== null && l.dias > 30 ? 'late' : ''}">${l.dias === null ? '<span class="muted">Sin registro</span>' : fmt(l.ultimo)}</td>
+        <td class="scell" style="background:${estadoColor(l.estado)}">${esc(l.estado.replace(' (pidió otra fecha)', ''))}</td>
+        <td>${isClosed(l) ? '<span class="muted">—</span>' : `<div class="pbar" title="${l.score}%"><i style="width:${l.score}%;background:${heatColor(l.score)}"></i></div><span class="pnum">${l.score}%</span>`}</td>
+        <td class="${l.vence !== null && l.vence < 0 && !isClosed(l) ? 'late' : ''}">${l.vence === null ? '—' : fmt(l.prox)}</td></tr>`).join('')}
+      </tbody></table></div>`}</div>`;
+  }).join('') || '<p class="muted">No hay contactos con esa búsqueda.</p>';
+  $('toggleAll').textContent = collapsed.size === GRUPOS.length ? 'Expandir todo' : 'Contraer todo';
 }
 
 function openDrawer(id) {
@@ -736,12 +867,14 @@ setInterval(() => checkAlerts(false), 60 * 60 * 1000);
 
 // ---------- Eventos ----------
 $('q').oninput = e => { q = e.target.value.trim().toLowerCase(); renderRows(); };
-$('chips').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; fEstado = b.dataset.e; render(); };
+$('groups').onclick = e => {
+  const h = e.target.closest('.ghead');
+  if (h) { const g = h.dataset.g; collapsed.has(g) ? collapsed.delete(g) : collapsed.add(g); renderRows(); return; }
+  const tr = e.target.closest('tr[data-id]'); if (tr) openDrawer(tr.dataset.id);
+};
+$('toggleAll').onclick = () => { if (collapsed.size === GRUPOS.length) collapsed.clear(); else GRUPOS.forEach(g => collapsed.add(g[0])); renderRows(); };
 $('encs').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; fEnc = b.dataset.enc; render(); };
-$('funnel').onclick = e => { const r = e.target.closest('.frow'); if (!r) return; fEstado = fEstado === r.dataset.e ? 'Todos' : r.dataset.e; render(); };
-document.querySelector('thead').onclick = e => { const th = e.target.closest('th'); if (!th) return; const k = th.dataset.k; sortDir = sortK === k ? -sortDir : (k === 'score' || k === 'dias' ? -1 : 1); sortK = k; renderRows(); };
-$('rows').onclick = e => { const tr = e.target.closest('tr[data-id]'); if (tr) openDrawer(tr.dataset.id); };
-$('today').onclick = e => { const c = e.target.closest('.card'); if (c) openDrawer(c.dataset.id); };
+$('today').onclick = e => { const c = e.target.closest('.fitem'); if (c) openDrawer(c.dataset.id); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('drawer').classList.remove('open'); });
 $('file').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
