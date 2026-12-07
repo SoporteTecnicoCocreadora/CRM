@@ -10,6 +10,8 @@ ITER = 250_000
 
 texto = open(os.path.join(AQUI, 'data.js'), encoding='utf-8').read()
 datos = json.loads(re.search(r'=\s*(\{.*\})\s*;?\s*$', texto, re.S).group(1))
+ruta_logos = os.path.join(AQUI, 'logos.json')
+if os.path.exists(ruta_logos): datos['logos'] = json.load(open(ruta_logos, encoding='utf-8'))
 clave = open(os.path.join(AQUI, 'clave.txt'), encoding='utf-8').read().strip()
 
 salt, iv = secrets.token_bytes(16), secrets.token_bytes(12)

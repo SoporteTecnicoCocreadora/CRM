@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="data.js"></script>
+<script src="logos.js"></script>
 <script src="datos.enc.js"></script>
 <style>
 :root {
@@ -150,6 +151,27 @@ table.mini tr.tot td { font-weight: 700; border-bottom: none; }
 .board .search { min-width: 240px; }
 @media (max-width: 1100px) { .grid3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .grid3 > :nth-child(2) { grid-column: 1 / -1; order: 3; } }
 @media (max-width: 760px) { .gcards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid3 { grid-template-columns: minmax(0, 1fr); } .board .search { min-width: 0; } }
+/* Mapa de temperatura */
+.tleg { display: flex; gap: 14px; font-size: 12.5px; color: var(--ink-2); flex-wrap: wrap; }
+.tleg i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.tmap { position: relative; height: 560px; margin-top: 8px; user-select: none; }
+.tmap .band { position: absolute; left: 46px; right: 0; }
+.tmap .band span { position: absolute; left: -46px; width: 40px; text-align: right; font-size: 11.5px; color: var(--ink-3); top: 4px; }
+.tmap .xl { position: absolute; bottom: 0; font-size: 11.5px; color: var(--ink-3); transform: translateX(-50%); white-space: nowrap; }
+.tmap .xt { position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); font-size: 12px; color: var(--ink-2); font-weight: 600; }
+.tmap .nodate { position: absolute; top: 0; bottom: 30px; right: 0; border-left: 2px dashed var(--line); }
+.tb { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; padding: 0; border: 3px solid var(--c); background: #fff; display: grid; place-items: center; overflow: hidden; cursor: pointer; box-shadow: 0 3px 10px rgba(20, 30, 60, .18); transition: transform .15s; z-index: 1; }
+.tb:hover, .tb:focus-visible { transform: scale(1.35); z-index: 3; }
+.tb img { width: 28px; height: 28px; object-fit: contain; }
+.tb.txt { background: #eef1f8; }
+.tb b { font-size: 10px; font-weight: 700; color: #2a3142; letter-spacing: -.02em; }
+.tmtip { position: absolute; z-index: 4; pointer-events: none; background: rgba(15, 18, 32, .94); color: #fff; padding: 7px 10px; border-radius: 9px; font-size: 12.5px; line-height: 1.4; white-space: nowrap; opacity: 0; transition: opacity .1s; }
+.gcard { cursor: pointer; border: none; text-align: left; font: inherit; transition: transform .15s, box-shadow .15s; }
+.gcard:hover { transform: translateY(-2px); }
+.gcard[aria-expanded=true] { outline: 3px solid var(--ink); outline-offset: 2px; }
+.gcard .gs u { text-decoration: none; opacity: .95; font-weight: 600; }
+.grid3.g2 { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+@media (max-width: 760px) { .grid3.g2 { grid-template-columns: minmax(0, 1fr); } .tmap { height: 460px; } }
 /* Pestañas */
 .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
 .tabs button { text-align: left; padding: 12px 16px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface); color: var(--ink-2); font-size: 13px; box-shadow: var(--shadow); }
@@ -254,14 +276,17 @@ table.heat td.cell { border: 2px solid var(--surface); border-radius: 6px; font-
 
   <!-- ================= PESTAÑA 1: SEGUIMIENTO ================= -->
   <div class="tabpane" id="tab-seg">
-  <section class="gcards" id="kpis" aria-label="Resumen"></section>
+  <section class="panel">
+    <div class="phead"><div><h2>Mapa de temperatura de clientes</h2>
+      <p class="hint">Cada logo es un contacto activo. Más arriba, más cerca de cerrar; más a la derecha, más días sin contacto. Arriba a la derecha están los que se están dejando enfriar. Clic en un logo para ver su información.</p></div>
+      <div class="tleg"><span><i style="background:var(--t-hot)"></i>60–100 %</span><span><i style="background:var(--t-warm)"></i>35–59 %</span><span><i style="background:var(--t-cold)"></i>0–34 %</span></div></div>
+    <div class="tmap" id="tmap"></div>
+  </section>
 
-  <div class="grid3">
-    <section class="panel">
-      <div class="phead"><h2>Temperatura de la cartera</h2></div>
-      <p class="hint">Contactos activos según su probabilidad de cierre.</p>
-      <div id="tempDonut"></div>
-    </section>
+  <section class="gcards" id="kpis" aria-label="Resumen"></section>
+  <section class="panel" id="kpiList" hidden></section>
+
+  <div class="grid3 g2">
     <section class="panel">
       <div class="phead"><h2>Contactos trabajados por semana</h2><span class="legend"><i class="sw line"></i>Último contacto registrado</span></div>
       <p class="hint">Cuántos contactos tuvieron su último contacto en cada semana.</p>
@@ -483,6 +508,7 @@ function normalize(raw) {
 let ALL = [], LEADS = [], ACT = [], META = null, fEstado = 'Todos', fEnc = 'Todos', q = '', sortK = 'score', sortDir = -1, source = '';
 
 function load(data) {
+  LOGOS = data.logos || window.CRM_LOGOS || {};
   ALL = normalize(data.leads || []); ACT = data.actividad || []; META = data.metaReuniones; source = data.source || '';
   render(); checkAlerts(false);
 }
@@ -509,10 +535,11 @@ function render() {
     ['g2', ICON.cal, reun, 'Con reunión o propuesta', `${pct(reun, act.length)}% de los activos`],
     ['g3', ICON.clock, vencidos.length, 'Seguimientos vencidos', `${frios.length} llevan +30 días sin contacto`],
     ['g4', ICON.gauge, avg + '%', 'Probabilidad promedio', 'de los contactos activos'],
-  ].map(([g, ic, v, l, s]) => `<div class="gcard ${g}"><div><span class="gl">${l}</span><span class="gv">${v}</span><span class="gs">${s}</span></div>
-    <span class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg></span></div>`).join('');
+  ].map(([g, ic, v, l, s], i) => `<button class="gcard ${g}" data-k="${i}" aria-expanded="${kpiOpen === i}"><div><span class="gl">${l}</span><span class="gv">${v}</span><span class="gs">${s} · <u>${kpiOpen === i ? 'ocultar' : 'ver lista'}</u></span></div>
+    <span class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg></span></button>`).join('');
+  renderKpiList();
   renderActividad();
-  renderTemp(act);
+  renderTempMap();
   renderWeekCurve();
 
   const hoy = [...act].filter(l => (l.vence !== null && l.vence <= 0) || l.dias === null || l.dias > 14)
@@ -572,7 +599,7 @@ function renderWeekCurve() {
   const first = wk(Math.min(...withDate.map(l => l.ultimo))), last = wk(today);
   const keys = []; for (let t = first; t <= last; t += 7 * DAY) keys.push(t);
   const cnt = keys.map(k => withDate.filter(l => wk(l.ultimo) === k).length);
-  const W = 520, H = 210, P = { l: 28, r: 10, t: 14, b: 28 }, mx = Math.max(1, ...cnt);
+  const W = 820, H = 260, P = { l: 28, r: 10, t: 14, b: 28 }, mx = Math.max(1, ...cnt);
   const x = i => P.l + (W - P.l - P.r) * i / Math.max(1, keys.length - 1), y = v => H - P.b - (H - P.t - P.b) * v / mx;
   // Curva suave (Catmull-Rom → Bézier)
   const pts = cnt.map((v, i) => [x(i), y(v)]);
@@ -632,6 +659,79 @@ function renderRows() {
       </tbody></table></div>`}</div>`;
   }).join('') || '<p class="muted">No hay contactos con esa búsqueda.</p>';
   $('toggleAll').textContent = collapsed.size === GRUPOS.length ? 'Expandir todo' : 'Contraer todo';
+}
+
+// ---------- Listas que se despliegan al tocar las tarjetas ----------
+let kpiOpen = -1;
+const KPI_LISTAS = [
+  ['Contactos activos', 'Todos los clientes que siguen en proceso, de mayor a menor probabilidad.', act => act],
+  ['Con reunión o propuesta', 'Los más avanzados: ya tuvieron reunión, la tienen agendada o están recibiendo propuesta.', act => act.filter(l => /reuni[oó]n realizada|propuesta|agendado/i.test(l.estado))],
+  ['Seguimientos vencidos', 'La fecha de la próxima acción ya pasó. Los más vencidos primero.', act => act.filter(l => l.vence !== null && l.vence < 0).sort((a, b) => a.vence - b.vence)],
+  ['Probabilidad de cierre', 'Toda la cartera activa ordenada por probabilidad de cierre.', act => act],
+];
+function renderKpiList() {
+  const box = $('kpiList');
+  if (kpiOpen < 0) { box.hidden = true; return; }
+  const [t, h, f] = KPI_LISTAS[kpiOpen];
+  let ls = f(activos());
+  if (kpiOpen !== 2) ls = [...ls].sort((a, b) => b.score - a.score);
+  box.hidden = false;
+  box.innerHTML = `<div class="phead"><div><h2>${t} · ${ls.length}</h2><p class="hint">${h}</p></div><button id="kpiClose">Cerrar</button></div>
+    <div class="tablewrap"><table class="mini"><thead><tr><th>Contacto</th><th>Empresa</th><th>Resp.</th><th>Estado</th><th>Último contacto</th><th>Próxima acción</th><th>Probabilidad</th></tr></thead><tbody>
+    ${ls.map(l => `<tr data-id="${l.id}" style="cursor:pointer"><td><b>${esc(l.nombre)}</b></td><td>${esc(l.empresa)}</td><td>${esc(l.encargado)}</td><td>${esc(l.estado)}</td>
+      <td class="${l.dias === null || l.dias > 30 ? 'late' : ''}">${l.ultimo ? fmt(l.ultimo) : 'Sin registro'}</td>
+      <td class="${l.vence !== null && l.vence < 0 ? 'late' : ''}">${l.prox ? fmt(l.prox) + (l.vence < 0 ? ` (hace ${-l.vence} días)` : '') : '—'}</td>
+      <td><span class="pbar"><i style="width:${l.score}%;background:${heatColor(l.score)}"></i></span><span class="pnum">${l.score}%</span></td></tr>`).join('') || '<tr><td colspan="7" class="muted">No hay contactos en esta lista.</td></tr>'}
+    </tbody></table></div>`;
+  $('kpiClose').onclick = () => { kpiOpen = -1; render(); };
+}
+
+// ---------- Mapa de temperatura: probabilidad (vertical) contra días sin contacto (horizontal) ----------
+let LOGOS = {};
+function renderTempMap() {
+  const box = $('tmap'), W = box.clientWidth, H = box.clientHeight;
+  if (!W) return;
+  const act = activos();
+  const L = 46, B = 30, NODATE = 150, R = 24;
+  const PW = W - L - NODATE, PH = H - B;
+  const maxD = Math.max(30, Math.ceil(Math.max(0, ...act.map(l => l.dias ?? 0)) / 15) * 15);
+  const yOf = s => PH - (s / 100) * PH;
+  const pts = act.map((l, i) => {
+    const x = l.dias === null ? L + PW + NODATE / 2 : L + (l.dias / maxD) * (PW - R) + R / 2;
+    return { l, tx: x, ty: yOf(l.score), x: x + ((i * 37) % 9 - 4), y: yOf(l.score) + ((i * 53) % 9 - 4) };
+  });
+  // Separa los logos que quedan encima unos de otros, moviéndolos poco desde su punto real.
+  for (let it = 0; it < 220; it++) {
+    for (let a = 0; a < pts.length; a++) for (let b = a + 1; b < pts.length; b++) {
+      const p = pts[a], q = pts[b], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || .01, min = 2 * R + 3;
+      if (d < min) { const k = (min - d) / d / 2; p.x -= dx * k; q.x += dx * k; p.y -= dy * k * .6; q.y += dy * k * .6; }
+    }
+    for (const p of pts) {
+      p.x += (p.tx - p.x) * .04; p.y += (p.ty - p.y) * .04;
+      const nd = p.l.dias === null;
+      p.x = Math.min(nd ? W - R : L + PW - R, Math.max(nd ? L + PW + R : L + R, p.x));
+      p.y = Math.min(PH - R, Math.max(R, p.y));
+    }
+  }
+  const bands = [[100, 60, 'var(--t-hot)', '100 %'], [60, 35, 'var(--t-warm)', '60 %'], [35, 0, 'var(--t-cold)', '35 %']];
+  const ticks = []; for (let d = 0; d <= maxD; d += 15) ticks.push(d);
+  box.innerHTML = bands.map(([a, b, c, t]) => `<div class="band" style="top:${yOf(a)}px;height:${yOf(b) - yOf(a)}px;background:color-mix(in srgb, ${c} 13%, transparent)"><span>${t}</span></div>`).join('')
+    + `<div class="nodate" style="width:${NODATE}px"></div><span class="xl" style="left:${L + PW + NODATE / 2}px">Sin fecha</span>`
+    + ticks.map(d => `<span class="xl" style="left:${L + (d / maxD) * (PW - R) + R / 2}px">${d === 0 ? 'Hoy' : d + ' días'}</span>`).join('')
+    + pts.map(({ l, x, y }) => {
+      const logo = LOGOS[l.empresa];
+      const base = (l.empresa || l.nombre).replace(/\b(S\.?A\.?S?|SAS|SA|S\.A\.)\b\.?/g, '').trim().replace(/^(Banco|Grupo|Fundación|Hospital Universitario|Organización)\s+(de\s+)?/i, '').split(/\s+/).filter(w => w.length > 2 || /^[A-Z]+$/.test(w));
+      const corto = base[0] && base[0].length <= 7 ? base[0] : base.slice(0, 2).map(w => w[0].toUpperCase()).join('');
+      return `<button class="tb${logo ? '' : ' txt'}" data-id="${l.id}" style="left:${x}px;top:${y}px;--c:${heatColor(l.score)}" aria-label="${esc(l.empresa)}: ${esc(l.nombre)}, ${l.score}%">${logo ? `<img src="${logo}" alt="">` : `<b>${esc(corto)}</b>`}</button>`;
+    }).join('') + '<div class="tmtip" id="tmtip"></div>';
+}
+function tipMap(e) {
+  const b = e.target.closest('.tb'), t = $('tmtip'); if (!t) return;
+  if (!b) { t.style.opacity = 0; return; }
+  const l = LEADS.find(x => x.id === +b.dataset.id); if (!l) return;
+  t.innerHTML = `<b>${esc(l.empresa)}</b> · ${l.score}%<br>${esc(l.nombre)}<br>${esc(l.estado)} · ${l.dias === null ? 'sin fecha de contacto' : l.dias + ' días sin contacto'}`;
+  const r = $('tmap').getBoundingClientRect(), x = parseFloat(b.style.left), y = parseFloat(b.style.top);
+  t.style.left = Math.min(x + 30, r.width - 260) + 'px'; t.style.top = Math.max(0, y - 70) + 'px'; t.style.opacity = 1;
 }
 
 function openDrawer(id) {
@@ -909,6 +1009,11 @@ $('groups').onclick = e => {
 };
 $('toggleAll').onclick = () => { if (collapsed.size === GRUPOS.length) collapsed.clear(); else GRUPOS.forEach(g => collapsed.add(g[0])); renderRows(); };
 $('encs').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; fEnc = b.dataset.enc; render(); draw3D(); };
+$('kpis').onclick = e => { const b = e.target.closest('.gcard'); if (!b) return; kpiOpen = kpiOpen === +b.dataset.k ? -1 : +b.dataset.k; render(); if (kpiOpen >= 0) $('kpiList').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
+$('kpiList').onclick = e => { const tr = e.target.closest('tr[data-id]'); if (tr) openDrawer(tr.dataset.id); };
+$('tmap').onclick = e => { const b = e.target.closest('.tb'); if (b) openDrawer(b.dataset.id); };
+$('tmap').onmouseover = tipMap; $('tmap').onmouseleave = () => { const t = $('tmtip'); if (t) t.style.opacity = 0; };
+new ResizeObserver(() => renderTempMap()).observe($('tmap'));
 $('today').onclick = e => { const c = e.target.closest('.fitem'); if (c) openDrawer(c.dataset.id); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('drawer').classList.remove('open'); });
 syncNotifBtn();

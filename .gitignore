@@ -8,3 +8,5 @@ data.js
 
 # Clave para descifrar los datos en la web
 clave.txt
+logos.js
+logos.py
